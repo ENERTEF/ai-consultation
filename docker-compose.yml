@@ -1,0 +1,77 @@
+# LOCAL DEMO ONLY — stub LLM (deterministic, no key), stub auth (X-Debug-Sub
+# header = identity), development environment. NOT for production use.
+# See docs/running-locally.md for the quickstart and smoke-test checklist.
+# For a server, use docker-compose.prod.yml and docs/deployment.md.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16-trixie  # PostgreSQL 16 with pgvector, on Debian 13 like postgres:16 (same collation library)
+    environment:
+      POSTGRES_DB: enertef
+      POSTGRES_USER: enertef
+      POSTGRES_PASSWORD: enertef
+    volumes:
+      - enertef_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enertef -d enertef"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  # Embeddings for hybrid search: embeddinggemma-2 on CPU (~20 ms per query).
+  # The model (~310 MB) is downloaded from Hugging Face on first start and
+  # cached in the llama_models volume.
+  embed:
+    image: ghcr.io/ggml-org/llama.cpp:server-b12464
+    command: >-
+      -hf ggml-org/embeddinggemma-2-GGUF:Q8_0 --no-mmproj
+      --embeddings --pooling mean --alias embeddinggemma-2
+      --ctx-size 2048 --batch-size 2048 --ubatch-size 2048 --parallel 1
+      --host 0.0.0.0 --port 8080
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - llama_models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      embed:
+        condition: service_healthy
+    environment:
+      # Database
+      DATABASE_URL: postgresql://enertef:enertef@db:5432/enertef
+
+      # Hybrid search — dense embeddings from the embed service
+      EMBEDDING_BASE_URL: http://embed:8080/v1
+
+      # Stub LLM — deterministic responses, no API key required
+      LLM_PROVIDER: stub
+
+      # Stub auth — X-Debug-Sub header sets the authenticated user identity;
+      # no Keycloak or token validation. Blocked in ENV=production by guard R2.
+      AUTH_MODE: stub
+
+      # Development environment — startup guards (R2/R3) are not enforced
+      ENV: development
+
+      # Demo: anonymous users get LLM explanations too (production default: off)
+      ANONYMOUS_LLM: "true"
+
+      # The agent answers LLM turns (as in production; the app's own default: pipeline)
+      REASONING_MODE: agent
+
+volumes:
+  enertef_data:
+  llama_models:

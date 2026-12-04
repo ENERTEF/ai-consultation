@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.env
+.env.*
+!.env.example
+!.env.production.example
+*.Zone.Identifier
+
+# Local compose overrides (host ports, internal URLs) — never commit
+docker-compose.override.yml
+
+# Saved source pages and documents for catalogue sync (third-party content)
+corpus/
+# Internal planning (roadmap, proposals, backlog): kept locally, never published
+internal/
+# Project deliverables kept locally (not all are public yet)
+deliverables/
+# The catalogue is generated from enertef.eu (app.catalogue_fetch + app.catalogue_sync)
+data/services.json

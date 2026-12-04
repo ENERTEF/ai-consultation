@@ -1,0 +1,927 @@
+[
+  {
+    "query": "forecast electricity consumption on our distribution feeders for the next day",
+    "expected": [
+      179,
+      178
+    ],
+    "irrelevant": [
+      83
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "detect damaged insulators on transmission lines from drone photos",
+    "expected": [
+      171
+    ],
+    "irrelevant": [
+      94,
+      167,
+      168
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "read transformer rating plates from photos automatically",
+    "expected": [
+      173
+    ],
+    "irrelevant": [
+      62,
+      167,
+      168,
+      176,
+      178,
+      180
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "predict how much our solar plant will produce tomorrow",
+    "expected": [
+      86,
+      71
+    ],
+    "irrelevant": [
+      83,
+      87,
+      88
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "short-term wind power prediction for a wind farm",
+    "expected": [
+      83,
+      72
+    ],
+    "irrelevant": [
+      86,
+      87,
+      88,
+      157
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "find out which phase each customer is connected to in the low-voltage grid",
+    "expected": [
+      176
+    ],
+    "irrelevant": [
+      61,
+      62,
+      96,
+      178
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "our grid model parameters are inaccurate and need calibration",
+    "expected": [
+      175
+    ],
+    "irrelevant": [
+      60,
+      174,
+      179
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "predict when our EV chargers will fail so we can plan maintenance",
+    "expected": [
+      162
+    ],
+    "irrelevant": [
+      69,
+      70,
+      73,
+      163
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "optimise the operating schedule of a district heating network",
+    "expected": [
+      182,
+      68,
+      66
+    ],
+    "irrelevant": [
+      84,
+      181
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "detect faults and leaks in district heating pipes",
+    "expected": [
+      181
+    ],
+    "irrelevant": [
+      66,
+      67,
+      93,
+      182
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "predict heat demand in a district heating system",
+    "expected": [
+      67
+    ],
+    "irrelevant": [
+      70,
+      181
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "schedule factory production to use less energy",
+    "expected": [
+      79,
+      80
+    ],
+    "irrelevant": [
+      160
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "forecast the energy demand of a manufacturing plant",
+    "expected": [
+      169
+    ],
+    "irrelevant": [
+      67,
+      70,
+      71
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "predict fuel cell degradation",
+    "expected": [
+      76
+    ],
+    "irrelevant": [
+      77,
+      183
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "energy management for hydrogen fuel cell vehicles",
+    "expected": [
+      78
+    ],
+    "irrelevant": [
+      74,
+      90,
+      163,
+      183
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "integrate hydrogen into a microgrid more efficiently",
+    "expected": [
+      77
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "forecast hydrogen and electricity demand together",
+    "expected": [
+      183
+    ],
+    "irrelevant": [
+      67,
+      76,
+      77,
+      78
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "find which school buildings waste energy",
+    "expected": [
+      154
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "which buildings should we renovate first for the best savings",
+    "expected": [
+      155
+    ],
+    "irrelevant": [
+      64
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "use building flexibility for demand response",
+    "expected": [
+      64
+    ],
+    "irrelevant": [
+      67
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "detect water leaks in schools",
+    "expected": [
+      161
+    ],
+    "irrelevant": [
+      156
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "optimal operation of a pumped storage hydro plant",
+    "expected": [
+      84
+    ],
+    "irrelevant": [
+      96,
+      182
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "forecast output of a cascade of hydropower plants on a river",
+    "expected": [
+      87
+    ],
+    "irrelevant": [
+      83,
+      86,
+      88
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "wave energy production forecast",
+    "expected": [
+      88
+    ],
+    "irrelevant": [
+      71,
+      72,
+      83,
+      86,
+      87
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "evaluate how accurate our offshore energy forecasts are",
+    "expected": [
+      92
+    ],
+    "irrelevant": [
+      71,
+      89,
+      91,
+      183
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "find the root cause of power outages in the transmission grid",
+    "expected": [
+      95
+    ],
+    "irrelevant": [
+      96
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "assess transmission grid stability in real time",
+    "expected": [
+      94,
+      96
+    ],
+    "irrelevant": [
+      74,
+      154,
+      167,
+      171
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "monitor transformer overheating and vibration",
+    "expected": [
+      168,
+      167
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "route underground cables using GIS data",
+    "expected": [
+      166
+    ],
+    "irrelevant": [
+      180
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "test vehicle-to-grid applications",
+    "expected": [
+      74
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "charge electric vehicles from rooftop PV and a home battery",
+    "expected": [
+      73,
+      163
+    ],
+    "irrelevant": [
+      78
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "predict when EV users plug in and how much they charge",
+    "expected": [
+      69,
+      70
+    ],
+    "irrelevant": [
+      162
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "extend battery lifetime by accounting for degradation",
+    "expected": [
+      164
+    ],
+    "irrelevant": [
+      88,
+      90,
+      162,
+      170
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "estimate the state of a distribution grid with few measurements",
+    "expected": [
+      62,
+      61
+    ],
+    "irrelevant": [
+      94
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "provide ancillary services from the distribution grid",
+    "expected": [
+      60
+    ],
+    "irrelevant": [
+      93,
+      180
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "classify transmission grid faults and generate a report",
+    "expected": [
+      172,
+      93
+    ],
+    "tag": "direct"
+  },
+  {
+    "query": "spot cracked insulators and broken hardware on power lines using UAV pictures",
+    "expected": [
+      171
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "we keep losing supply on the high-voltage grid and want to know why",
+    "expected": [
+      95
+    ],
+    "irrelevant": [
+      96,
+      178
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "help my city decide which public buildings to upgrade first",
+    "expected": [
+      155
+    ],
+    "irrelevant": [
+      64
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "keep the boilers in our schools healthy and spend less on heating fuel",
+    "expected": [
+      156
+    ],
+    "irrelevant": [
+      161
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "guess tomorrow's photovoltaic yield",
+    "expected": [
+      86,
+      71
+    ],
+    "irrelevant": [
+      83,
+      87,
+      88
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "run our electrolyser when renewable power is abundant in the microgrid",
+    "expected": [
+      77
+    ],
+    "irrelevant": [
+      78
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "service charging stations before they break down",
+    "expected": [
+      162
+    ],
+    "irrelevant": [
+      69,
+      73,
+      163
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "how full will our offices be and when should heating and cooling start",
+    "expected": [
+      160
+    ],
+    "irrelevant": [
+      182
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "make our production greener by reorganising suppliers and logistics",
+    "expected": [
+      82
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "a virtual replica of a production line to simulate its energy use",
+    "expected": [
+      81
+    ],
+    "irrelevant": [
+      68,
+      171
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "work out how our low-voltage network is actually connected from meter data",
+    "expected": [
+      180,
+      176
+    ],
+    "irrelevant": [
+      96
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "estimate voltages and power flows in a medium-voltage network",
+    "expected": [
+      62,
+      61
+    ],
+    "irrelevant": [
+      73
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "get more value from solar panels on municipal roofs",
+    "expected": [
+      159
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "classify unusual events reported by a wind turbine park",
+    "expected": [
+      85
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "use parked car batteries to support the grid",
+    "expected": [
+      74
+    ],
+    "irrelevant": [
+      72,
+      77,
+      78,
+      86,
+      88,
+      162
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "share energy between neighbours and coordinate when they charge their cars",
+    "expected": [
+      163
+    ],
+    "irrelevant": [
+      72,
+      77
+    ],
+    "tag": "paraphrase"
+  },
+  {
+    "query": "kako napovedati proizvodnjo sončne elektrarne",
+    "expected": [
+      86,
+      71
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "zaznavanje poškodb na daljnovodih s posnetki dronov",
+    "expected": [
+      171
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "napoved porabe električne energije v distribucijskem omrežju",
+    "expected": [
+      179,
+      178
+    ],
+    "irrelevant": [
+      71,
+      163,
+      180
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "πρόβλεψη ζήτησης θερμότητας για τηλεθέρμανση",
+    "expected": [
+      67
+    ],
+    "irrelevant": [
+      181
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "ανίχνευση διαρροών νερού σε σχολεία",
+    "expected": [
+      161
+    ],
+    "irrelevant": [
+      156
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "πρόβλεψη παραγωγής αιολικής ενέργειας",
+    "expected": [
+      83,
+      72
+    ],
+    "irrelevant": [
+      71,
+      79,
+      86,
+      87,
+      88,
+      169
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "prévoir la dégradation des piles à combustible",
+    "expected": [
+      76
+    ],
+    "irrelevant": [
+      77,
+      162,
+      170
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "optimiser l'exploitation d'un réseau de chaleur urbain",
+    "expected": [
+      182,
+      68,
+      66
+    ],
+    "irrelevant": [
+      181
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "Lastprognose für ein Verteilnetz",
+    "expected": [
+      179,
+      178
+    ],
+    "irrelevant": [
+      71,
+      180
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "vorausschauende Wartung von Ladesäulen für Elektroautos",
+    "expected": [
+      162
+    ],
+    "irrelevant": [
+      69,
+      73,
+      163
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "previsione della produzione fotovoltaica",
+    "expected": [
+      86,
+      71
+    ],
+    "irrelevant": [
+      83,
+      87,
+      88
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "mantenimiento predictivo de transformadores",
+    "expected": [
+      168,
+      167,
+      177
+    ],
+    "irrelevant": [
+      61,
+      162,
+      175,
+      178,
+      180
+    ],
+    "tag": "multilingual"
+  },
+  {
+    "query": "how do I bake sourdough bread",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "best football team in Europe",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "book a flight to Athens",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "translate this contract into German",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "what is the capital of Australia",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "recommend a good science fiction novel",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "my car's brakes are squeaking",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "find a wedding photographer",
+    "expected": [],
+    "tag": "offtopic"
+  },
+  {
+    "query": "I need AI for my company",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "what services do you have?",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "help me with energy",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "we want to use machine learning",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "something for the grid",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "we are an energy startup, what can you offer",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "how can AI help a utility",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "we have a lot of data, what can we do with it",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "kaj nam lahko ponudite?",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "wir möchten KI einsetzen",
+    "expected": [],
+    "tag": "vague"
+  },
+  {
+    "query": "what is EnerTEF?",
+    "no_clarify": true,
+    "tag": "about"
+  },
+  {
+    "query": "kaj je EnerTEF in katere storitve ponujate?",
+    "no_clarify": true,
+    "tag": "about"
+  },
+  {
+    "query": "Was ist EnerTEF und welche Dienste gibt es?",
+    "no_clarify": true,
+    "tag": "about"
+  },
+  {
+    "query": "how many services are in the EnerTEF catalogue?",
+    "answer_contains": [
+      "65"
+    ],
+    "tag": "about"
+  },
+  {
+    "query": "which energy domains does the catalogue cover?",
+    "answer_contains": [
+      "hydrogen",
+      "district heating"
+    ],
+    "tag": "about"
+  },
+  {
+    "query": "What version is the Dynamic AI-Enhanced Transmission Grid Stability Assessment service?",
+    "answer_contains": [
+      "1.2"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Who are the authors of the Dynamic AI-Enhanced Transmission Grid Stability Assessment service?",
+    "answer_contains": [
+      "IJS",
+      "COMS"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Which project is the Dynamic AI-Enhanced Transmission Grid Stability Assessment service based on?",
+    "answer_contains": [
+      "AI-ASSIST"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Which version of the ML-Based Outage Root Cause Identification service is documented?",
+    "answer_contains": [
+      "1.1"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Who developed the AI-Phase Identification service?",
+    "answer_contains": [
+      "RWTH"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Who is the author of the wave power short-term forecasting service?",
+    "answer_contains": [
+      "INESC"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "Which company built the AI-based State Estimation Forecast service?",
+    "answer_contains": [
+      "gridhound"
+    ],
+    "tag": "readme"
+  },
+  {
+    "query": "for our energy community we need to forecast local PV generation and optimise EV charging flexibility",
+    "expected": [
+      71,
+      163,
+      73
+    ],
+    "tag": "multi"
+  },
+  {
+    "query": "we operate a wind farm: we need short-term production forecasts and early detection of turbine events",
+    "expected": [
+      83,
+      85,
+      72
+    ],
+    "tag": "multi"
+  },
+  {
+    "query": "as a DSO we want to forecast feeder load and do predictive maintenance on grid assets",
+    "expected": [
+      179,
+      178,
+      177
+    ],
+    "tag": "multi"
+  },
+  {
+    "query": "district heating operator: forecast heat demand and detect faults in the network",
+    "expected": [
+      67,
+      181
+    ],
+    "tag": "multi"
+  },
+  {
+    "query": "monitor our transformers: detect thermal anomalies and assess their health from power quality data",
+    "expected": [
+      168,
+      167
+    ],
+    "tag": "multi"
+  }
+]

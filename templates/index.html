@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnerTEF AI Consultation</title>
+  <style>
+    /*
+     * ─── BRAND TOKEN VARIABLES ──────────────────────────────────────────────────
+     * Hex values below are measured from the live enertef.eu site.
+     * To update when official brand tokens change, edit ONLY this :root block:
+     *
+     *   --color-bg           page & footer background (near-black)
+     *   --color-surface      card / panel / button fill
+     *   --color-text         primary body text
+     *   --color-text-muted   secondary / label text
+     *   --color-accent       magenta-pink emphasis (NOT for large fills)
+     *   --color-border       subtle separator lines
+     *   --font-family        official typeface (update once confirmed)
+     *   --logo-url           EnerTEF logo image (update path if moved)
+     *   --eu-flag-url        EU emblem image (update path if moved)
+     * ─────────────────────────────────────────────────────────────────────────────
+     */
+    :root {
+      /* Measured from enertef.eu — use verbatim */
+      --color-bg:          #232323;   /* page & footer background */
+      --color-surface:     #2f2f2f;   /* cards, boxes, button fill */
+      --color-text:        #ffffff;   /* primary text */
+      --color-text-muted:  #868686;   /* secondary / label text */
+      --color-accent:      #ee597e;   /* magenta-pink emphasis */
+      --color-border:      #444444;   /* subtle separators */
+
+      /* Community-submission badge — amber; distinct from accent, readable with text label */
+      --color-sub-bg:      #3a2a00;
+      --color-sub-border:  #c09000;
+      --color-sub-text:    #ffd966;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+
+      /* Typography — replace with official EnerTEF typeface once confirmed */
+      --font-family:     system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-size-sm:    0.8rem;
+      --font-size-base:  0.95rem;
+      --font-size-lg:    1.05rem;
+
+      /* Brand asset URLs — served locally via FastAPI StaticFiles at /static */
+      --logo-url:    url('/static/enertef-logo.png');
+      --eu-flag-url: url('/static/eu-flag3.png');
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      height: 100vh;
+      height: 100dvh;  /* the visible height on mobile, where 100vh includes the browser bar */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ────────────────────────────────────────────────────────────── */
+    .site-header {
+      background: var(--color-bg);
+      border-bottom: 2px solid var(--color-accent);
+      color: var(--color-text);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .site-header .logo {
+      height: 40px;
+      width: auto;
+      max-width: 160px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    .brand-text p.notice { font-size: 0.75rem; }
+
+    /* ── MAIN LAYOUT ────────────────────────────────────────────────────────── */
+    .main-content {
+      flex: 1;
+      min-height: 0;  /* lets the chat scroll inside instead of growing the page */
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* ── CONTEXT BAR ────────────────────────────────────────────────────────── */
+    #context-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      min-height: 1.8rem;
+    }
+
+    #context-bar[hidden] { display: none; }  /* flex above would override the attribute */
+
+    /* Services the user selected: the next questions are about these only */
+    #focus-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+    #focus-bar[hidden] { display: none; }
+    #focus-bar strong { color: var(--color-text); font-weight: 500; }
+    #focus-bar button {
+      background: none;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted);
+      font: inherit;
+      padding: 0 var(--space-xs);
+      cursor: pointer;
+    }
+    #focus-bar button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+    .focus-pick {
+      margin-left: auto;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .ctx-label {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-right: 2px;
+    }
+
+    .ctx-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      background: var(--color-surface);
+      color: var(--color-text);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+    }
+
+    /* ── CHAT WINDOW ────────────────────────────────────────────────────────── */
+    #chat {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      flex: 1;  /* the chat takes the height the header, input and footer leave */
+      min-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .msg-user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .msg-user span {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-accent);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+      max-width: 80%;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .msg-bot {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .summary {
+      background: var(--color-surface);
+      border-left: 3px solid var(--color-accent);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      line-height: 1.5;
+    }
+
+    /* Markdown subset in replies (see renderMarkdown) */
+    .summary p, .summary ul, .summary ol { margin: 0 0 var(--space-sm); }
+    .summary > :last-child { margin-bottom: 0; }
+    .summary ul, .summary ol { padding-left: 1.4em; }
+    .summary h4 { margin: var(--space-sm) 0 var(--space-xs); font-size: 1em; }
+    .summary code, .card-why code {
+      font-family: ui-monospace, monospace;
+      font-size: 0.9em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0 0.25em;
+      border-radius: 3px;
+    }
+
+    .summary.error {
+      border-left-color: #e05050;
+      color: #ff8080;
+    }
+
+    /* ── SERVICE CARDS ──────────────────────────────────────────────────────── */
+    .cards { display: grid; gap: var(--space-sm); }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--color-accent);
+      box-shadow: 0 2px 10px rgba(238, 89, 126, 0.15);
+    }
+
+    .card-title {
+      font-size: var(--font-size-lg);
+      font-weight: 600;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .card-owner {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-node {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-accent);
+    }
+
+    .badge-score {
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Shown when the API returns source === 'submission' on a recommendation */
+    .badge-submission {
+      background: var(--color-sub-bg);
+      color: var(--color-sub-text);
+      border: 1px solid var(--color-sub-border);
+    }
+
+    /* Score components: secondary, explains the rank, not a confidence */
+    .card-breakdown {
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+    }
+
+    /* why text is primary information — use full white for readability */
+    .card-why {
+      font-size: var(--font-size-sm);
+      color: var(--color-text);
+      line-height: 1.5;
+    }
+
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: var(--font-size-sm);
+    }
+
+    .card-links a { color: var(--color-accent); }
+
+    .card-evidence {
+      font-size: var(--font-size-sm);
+      line-height: 1.5;
+    }
+
+    .card-evidence-label { color: var(--color-text-muted); }
+    .card-evidence ul { margin: 2px 0 0; padding-left: 1.2em; }
+    .card-evidence a { color: var(--color-accent); }
+    .card-evidence .section { color: var(--color-text-muted); }
+    .card-evidence figure { margin: 6px 0; }
+    .card-evidence figure img {
+      display: block;
+      max-width: 100%;  /* the card's width, or the image's own size when smaller */
+      height: auto;
+      border: 1px solid var(--color-border);
+      background: #fff;
+    }
+    .card-evidence figcaption { color: var(--color-text-muted); }
+    .card-evidence .credit { display: block; font-size: 0.9em; }
+
+    .card-more summary {
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+    }
+
+    .card-more h4 {
+      margin: var(--space-sm) 0 2px;
+      font-size: var(--font-size-sm);
+    }
+
+    .card-more p, .card-more ul {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      line-height: 1.5;
+    }
+
+    .card-more ul { padding-left: 1.2em; }
+
+    /* ── INPUT FORM ─────────────────────────────────────────────────────────── */
+    form#chat-form {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: var(--space-sm) var(--space-md);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      color: var(--color-text);
+      background: var(--color-surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]::placeholder { color: var(--color-text-muted); }
+
+    input[type="text"]:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(238, 89, 126, 0.18);
+    }
+
+    /* Button: surface fill, white border, white text; hover → accent */
+    button#send-btn, button#new-btn, button#regen-btn {
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-text);
+      border-radius: var(--radius-md);
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    button#send-btn:hover:not(:disabled), button#new-btn:hover:not(:disabled),
+    button#regen-btn:hover:not(:disabled) {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    button#send-btn:disabled, button#new-btn:disabled, button#regen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Secondary action: muted until hovered */
+    button#new-btn, button#regen-btn {
+      border-color: var(--color-border);
+      color: var(--color-text-muted);
+      padding: var(--space-sm);  /* square: icon only */
+    }
+
+    /* In the header, away from Send: labelled, not an icon */
+    .site-header #new-btn {
+      margin-left: auto;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--font-size-sm);
+    }
+
+    /* Go back to before a message: on each of the user's messages */
+    .msg-user { align-items: center; gap: var(--space-sm); }
+    button.revert-btn {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+    button.revert-btn:hover { color: var(--color-accent); }
+
+    /* Icon-only secondary buttons; the name is in aria-label, the hint in title */
+    button.icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.icon-btn svg {
+      width: 1.25em; height: 1.25em;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* Progress while the assistant works (agent turns take a few seconds) */
+    .typing { color: var(--color-text-muted); font-style: italic; }
+    .typing::after {
+      content: '';
+      display: inline-block;
+      width: 1.2em;
+      text-align: left;
+      animation: typing-dots 1.2s steps(4, end) infinite;
+    }
+    @keyframes typing-dots {
+      0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .typing::after { animation: none; content: '...'; }
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────────────────────────── */
+    .site-footer {
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.72rem;
+      line-height: 1.5;
+    }
+
+    .eu-flag {
+      /* Emblem with "Co-funded by the European Union" built in: tall enough to read */
+      height: 32px;
+      width: auto;
+      max-width: 60vw;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 2px;
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────────────────────── */
+    @media (max-width: 540px) {
+      .site-header { padding: var(--space-sm) var(--space-md); }
+      .main-content { padding: var(--space-md) var(--space-sm); }
+      form#chat-form { flex-wrap: wrap; }
+      input[type="text"] { flex-basis: 100%; }
+      button#send-btn { flex: 1; }
+      .site-footer { flex-direction: column; align-items: flex-start; padding: var(--space-md); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <img class="logo" src="/static/enertef-logo.png" alt="EnerTEF logo">
+    <div class="brand-text">
+      <h1>EnerTEF AI Consultation</h1>
+      <p>Find the EnerTEF AI services that fit your needs</p>
+      <p class="notice"><strong>Prototype.</strong> Answers are written by an AI model and can be wrong: check the service page and the cited source. Messages are processed by the project's language model and are not stored.</p>
+    </div>
+    <button type="button" id="new-btn" title="Forget this conversation and start over">New conversation</button>
+  </header>
+
+  <main class="main-content">
+
+    <div id="context-bar" aria-live="polite" hidden></div>
+
+    <div id="chat" role="log" aria-label="Chat history" aria-live="polite"></div>
+
+    <div id="focus-bar" aria-live="polite" hidden></div>
+
+    <form id="chat-form" autocomplete="off">
+      <input type="text" id="msg-input" name="message"
+             placeholder="e.g. I need anomaly detection for our DSO grid"
+             maxlength="2000" required>
+      <button type="submit" id="send-btn">Send</button>
+      <button type="button" id="regen-btn" class="icon-btn" aria-label="Regenerate"
+              title="Regenerate: ask the last question again for a new answer" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3v5.3h5.3"/></svg>
+      </button>
+    </form>
+
+  </main>
+
+  <footer class="site-footer">
+    <img class="eu-flag" src="/static/eu-flag3.png" alt="Co-funded by the European Union">
+    <p>Co-funded by the European Union under Grant Agreement No&nbsp;101172887.
+       Views and opinions expressed are those of the author(s) only and do not
+       necessarily reflect those of the European Union.</p>
+  </footer>
+
+  <script>
+    /* ── DISPLAY LABEL LOOKUPS (frontend only — API codes unchanged) ── */
+    const CAPABILITY_LABELS = {
+      MONITORING_ANOMALY:      'Monitoring & Anomaly Detection',
+      PREDICTIVE_PRESCRIPTIVE: 'Predictive & Prescriptive Analytics',
+      OPTIMIZATION_DECISION:   'Optimization & Decision Support',
+      AUTOMATION_CONTROL:      'Automation & Control',
+      DATA_INTEGRATION:        'Data Integration',
+      REGULATORY_COMPLIANCE:   'Regulatory Compliance',
+      UI_VISUALIZATION:        'UI & Visualization',
+    };
+
+    function capLabel(code) {
+      return CAPABILITY_LABELS[code] || code;
+    }
+
+    /* ── DOM REFS ── */
+    const form   = document.getElementById('chat-form');
+    const input  = document.getElementById('msg-input');
+    const chat   = document.getElementById('chat');
+    const ctxBar = document.getElementById('context-bar');
+    const btn    = document.getElementById('send-btn');
+    const newBtn = document.getElementById('new-btn');
+    const regenBtn = document.getElementById('regen-btn');
+    const focusBar = document.getElementById('focus-bar');
+
+    /* All untrusted content (user input, API responses) is escaped before
+       insertion into the DOM. Never pass unescaped server text to innerHTML. */
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* Model text may use a small Markdown subset: paragraphs, - and 1. lists,
+       # headings (shown small), **bold**, *italic*, `code`. Every line is
+       escaped first, so only the tags made here can appear. [text](url) shows
+       the text only: links come from the cards (database), never model text. */
+    function renderInline(s) {
+      return escHtml(s)
+        .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, '$1')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?!\w)/g, '$1<em>$2</em>');
+    }
+    function renderMarkdown(src) {
+      const out = [];
+      let para = [], list = null;
+      const flush = () => { if (para.length) out.push(`<p>${para.map(renderInline).join('<br>')}</p>`); para = []; };
+      const close = () => { if (list) out.push(`</${list}>`); list = null; };
+      for (const line of String(src).split('\n')) {
+        const t = line.trim();
+        const heading = t.match(/^#{1,6}\s+(.+)$/);
+        const item = t.match(/^(?:([-*+])|\d+[.)])\s+(.+)$/);
+        if (!t) { flush(); close(); }
+        else if (heading) { flush(); close(); out.push(`<h4>${renderInline(heading[1])}</h4>`); }
+        else if (item) {
+          flush();
+          const kind = item[1] ? 'ul' : 'ol';
+          if (list !== kind) { close(); out.push(`<${kind}>`); list = kind; }
+          out.push(`<li>${renderInline(item[2])}</li>`);
+        }
+        else { close(); para.push(t); }
+      }
+      flush(); close();
+      return out.join('');
+    }
+
+    /* The server keeps no conversation state. The page keeps the last few
+       turns in memory (never stored) and sends them with each message, so
+       follow-ups like "tell me more about the second one" work. After a
+       clarifying question the answer is also sent together with the need it
+       clarifies, for the pipeline mode, which ignores the history. */
+    const MAX_TURNS = 6;      /* the API accepts at most 6 */
+    const MAX_TURN_CHARS = 1900;  /* the API accepts at most 2000 per turn */
+    let history = [];
+    let pendingNeed = null;
+    let last = null;  /* the last request and the state before it, for Regenerate */
+    let checkpoints = [];  /* the state before each question, for going back to it */
+    const MAX_FOCUS = 5;  /* the API accepts at most 5 */
+    let focus = new Map();  /* service id -> title: the services the user selected */
+
+    /* The focus bar, and every Focus box on the page, show the current selection. */
+    function renderFocus(note = '') {
+      const names = [...focus.values()].map(t => `<strong>${escHtml(t)}</strong>`).join(', ');
+      focusBar.innerHTML = focus.size
+        ? `<span>Next questions are about: ${names}</span><button type="button" id="focus-clear">Clear</button>`
+          + (note ? `<span>${escHtml(note)}</span>` : '')
+        : '';
+      focusBar.hidden = !focus.size;
+      chat.querySelectorAll('input.focus-box').forEach(b => { b.checked = focus.has(Number(b.dataset.sid)); });
+    }
+
+    function remember(role, content) {
+      history.push({ role, content: content.slice(0, MAX_TURN_CHARS) });
+      history = history.slice(-MAX_TURNS);
+    }
+
+    /* What the assistant said, plus the services and figures it showed (with
+       service ids, so the agent can look them up again for a follow-up). */
+    function assistantTurn(data) {
+      const recs = (data.recommendations || []).filter(r => r.source === 'service');
+      const shown = recs.map((r, i) => `${i + 1}. [id ${r.service_id}] ${r.title}`);
+      const cite = e => (e.document.match(/^D\d+\.\d+/) || [e.document])[0] +
+        (e.anchor && e.anchor.startsWith('§') ? `, ${e.anchor}` : '');
+      const figures = recs.flatMap(r => (r.evidence || []).flatMap(e =>
+        (e.figures || []).map(f => `- [id ${r.service_id}] ${f.label} (${cite(e)})`)));
+      let lists = '';
+      if (shown.length) lists += `\nServices shown:\n${shown.join('\n')}`;
+      if (figures.length) lists += `\nFigures shown:\n${figures.join('\n')}`;
+      lists = lists.slice(0, MAX_TURN_CHARS / 2);
+      return data.reply.slice(0, MAX_TURN_CHARS - lists.length) + lists;  /* a long reply is cut, not the lists */
+    }
+
+    newBtn.addEventListener('click', () => {
+      history = [];
+      pendingNeed = null;
+      last = null;
+      checkpoints = [];
+      focus = new Map();
+      renderFocus();
+      regenBtn.disabled = true;
+      chat.innerHTML = '';
+      ctxBar.innerHTML = '';
+      ctxBar.hidden = true;
+      input.focus();
+    });
+
+    /* ── SUBMIT ── */
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const msg = input.value.trim();
+      if (!msg) return;
+      const id = checkpoints.push({
+        msg, history: [...history], pendingNeed, ctxHtml: ctxBar.innerHTML, ctxHidden: ctxBar.hidden,
+        focus: new Map(focus),
+      }) - 1;
+      chat.insertAdjacentHTML('beforeend',
+        `<div class="msg-user" data-checkpoint="${id}">
+           <button type="button" class="revert-btn icon-btn" aria-label="Go back to before this message"
+                   title="Go back: remove this message and everything after it, and edit it">
+             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg>
+           </button>
+           <span>${escHtml(msg)}</span>
+         </div>`);
+      input.value = '';
+      // The API takes at most 2,000 characters: shorten the earlier need, keep the answer whole.
+      const room = 2000 - msg.length - 1;
+      ask(msg, pendingNeed && room > 0 ? `${pendingNeed.slice(0, room)}\n${msg}` : msg);
+    });
+
+    /* Go back: remove a question and everything after it, restore the conversation as it was
+       before it, and put the question back in the input to edit or send again. */
+    chat.addEventListener('click', (e) => {
+      const el = e.target.closest('.revert-btn')?.closest('.msg-user');
+      if (!el || btn.disabled) return;  /* not while an answer is on its way */
+      const cp = checkpoints[Number(el.dataset.checkpoint)];
+      while (el.nextElementSibling) el.nextElementSibling.remove();
+      el.remove();
+      ({ history, pendingNeed } = cp);
+      history = [...history];
+      ctxBar.innerHTML = cp.ctxHtml;
+      ctxBar.hidden = cp.ctxHidden;
+      focus = new Map(cp.focus);
+      renderFocus();
+      last = null;
+      regenBtn.disabled = true;
+      input.value = cp.msg;
+      input.focus();
+    });
+
+    /* Focus boxes on the cards, and Clear in the focus bar */
+    chat.addEventListener('change', (e) => {
+      const box = e.target.closest('input.focus-box');
+      if (!box) return;
+      const sid = Number(box.dataset.sid);
+      let note = '';
+      if (!box.checked) focus.delete(sid);
+      else if (focus.size < MAX_FOCUS) focus.set(sid, box.dataset.title);
+      else note = `At most ${MAX_FOCUS} services.`;
+      renderFocus(note);
+    });
+    focusBar.addEventListener('click', (e) => {
+      if (e.target.id !== 'focus-clear') return;
+      focus = new Map();
+      renderFocus();
+    });
+
+    /* Regenerate: drop the last reply (or error), restore the conversation as
+       it was before that question, and ask it again. */
+    regenBtn.addEventListener('click', () => {
+      if (!last) return;
+      history = last.history;
+      pendingNeed = last.pendingNeed;
+      chat.lastElementChild?.remove();
+      ask(last.msg, last.sent);
+    });
+
+    async function ask(msg, sent) {
+      last = { msg, sent, history: [...history], pendingNeed };
+      chat.insertAdjacentHTML('beforeend',
+        `<div class="msg-bot" id="pending"><div class="summary typing">Searching the catalogue</div></div>`);
+      chat.scrollTop = chat.scrollHeight;
+      btn.disabled = newBtn.disabled = regenBtn.disabled = true;
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: sent, history, focus: [...focus.keys()] }),
+          credentials: 'same-origin',
+        }).catch(() => { throw new Error('Could not reach the server. Check your connection and try again.'); });
+        // A proxy's timeout or error page is HTML, not JSON: say what happened instead of a parse error.
+        const data = (resp.headers.get('content-type') || '').includes('json') ? await resp.json() : {};
+        if (!resp.ok) throw new Error(
+          resp.status === 429 ? 'Too many requests. Please wait a minute and try again.'
+          : resp.status >= 502 && resp.status <= 504 ? 'The answer took too long or the service is unavailable. Please try again.'
+          : data.detail ? JSON.stringify(data.detail) : `HTTP ${resp.status}`);
+        pendingNeed = data.clarifying_question ? sent : null;
+        document.getElementById('pending')?.remove();
+        renderReply(data);
+        remember('user', msg);
+        remember('assistant', assistantTurn(data));
+      } catch (err) {
+        document.getElementById('pending')?.remove();
+        chat.insertAdjacentHTML('beforeend',
+          `<div class="msg-bot">
+             <div class="summary error">${escHtml(err.message || String(err))}</div>
+           </div>`);
+      } finally {
+        btn.disabled = newBtn.disabled = regenBtn.disabled = false;
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    /* ── RENDER REPLY ── */
+    function renderReply(data) {
+      /* Context bar — chip row */
+      const ctx = data.context;
+      const chips = [];
+      if (ctx.node_code)
+        chips.push(`<span class="ctx-chip">${escHtml(ctx.node_code)}</span>`);
+      (ctx.capability_codes || []).forEach(c =>
+        chips.push(`<span class="ctx-chip">${escHtml(capLabel(c))}</span>`));
+
+      /* Hidden when there are no hints (e.g. anonymous users without ANONYMOUS_LLM) */
+      ctxBar.innerHTML = chips.length
+        ? `<span class="ctx-label">Context —</span>${chips.join('')}`
+        : '';
+      ctxBar.hidden = !chips.length;
+
+      /* "Ranked by" line: only the components that contributed */
+      function breakdownLine(r) {
+        const b = r.score_breakdown || {};
+        const parts = [
+          ['meaning match', b.dense],
+          ['keyword match', b.text],
+          [`${r.node_code || 'node'} match`, b.node],
+          ['capability match', b.capability],
+        ].filter(([, v]) => v > 0)
+         .map(([label, v]) => `${escHtml(label)} ${escHtml(v.toFixed(2))}`);
+        return parts.length
+          ? `<div class="card-breakdown">Ranked by: ${parts.join(' + ')}</div>`
+          : '';
+      }
+
+      /* Links and the extra catalogue page fields; URLs are checked to be http(s) before use */
+      function safeUrl(u) { return /^https?:\/\//.test(u || '') ? escHtml(u) : ''; }
+      function cardLinks(r) {
+        const links = [];
+        if (safeUrl(r.source_url))
+          links.push(`<a href="${safeUrl(r.source_url)}" target="_blank" rel="noopener">Service page</a>`);
+        if (safeUrl(r.repository_url))
+          links.push(`<a href="${safeUrl(r.repository_url)}" target="_blank" rel="noopener">GitHub</a>`);
+        if (safeUrl(r.readme_url))
+          links.push(`<a href="${safeUrl(r.readme_url)}" target="_blank" rel="noopener">README</a>`);
+        return links.length ? `<div class="card-links">${links.join('')}</div>` : '';
+      }
+      /* Passages the answer cites: document, section number, heading; every field from the database */
+      function cardEvidence(r) {
+        const items = (r.evidence || []).filter(e => safeUrl(e.link)).map(e => {
+          const number = e.anchor && e.anchor.startsWith('§') ? ` ${escHtml(e.anchor)}` : '';
+          const heading = e.section ? e.section.split(' > ').pop().replace(/^[\d.]+\s+/, '') : '';
+          return `<li><a href="${safeUrl(e.link)}" target="_blank" rel="noopener">${escHtml(e.document)}</a>${number}` +
+            (heading ? ` <span class="section">${escHtml(heading)}</span>` : '') + cardFigures(e) + `</li>`;
+        });
+        return items.length
+          ? `<div class="card-evidence"><span class="card-evidence-label">From the documents</span><ul>${items.join('')}</ul></div>`
+          : '';
+      }
+      /* Figures the answer cites: images served by the app, captions as written in the document,
+         credited under the licence the document states (CC BY asks for title, source and licence link) */
+      function cardFigures(e) {
+        const number = e.anchor && e.anchor.startsWith('§') ? `, ${escHtml(e.anchor)}` : '';
+        return (e.figures || []).filter(f => safeUrl(f.licence_url)).map(f => {
+          const imgs = (f.images || []).filter(src => /^\/api\/figures\/\d+$/.test(src)).map(src =>
+            `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${escHtml(f.caption)}" loading="lazy"></a>`);
+          const credit = `<span class="credit">From <a href="${safeUrl(e.link)}" target="_blank" rel="noopener">` +
+            `${escHtml(e.document)}</a>${number}, licensed under ` +
+            `<a href="${safeUrl(f.licence_url)}" target="_blank" rel="noopener license">${escHtml(f.licence)}</a></span>`;
+          return imgs.length
+            ? `<figure>${imgs.join('')}<figcaption>${escHtml(f.caption)}${credit}</figcaption></figure>`
+            : '';
+        }).join('');
+      }
+      function cardMore(r) {
+        const list = items => `<ul>${items.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>`;
+        const parts = [];
+        if (r.business_need) parts.push(`<h4>Business need</h4><p>${escHtml(r.business_need)}</p>`);
+        if ((r.kpis || []).length) parts.push(`<h4>Key performance indicators</h4>${list(r.kpis)}`);
+        if ((r.data_provided || []).length) parts.push(`<h4>Data provided</h4>${list(r.data_provided)}`);
+        return parts.length
+          ? `<details class="card-more"><summary>More about this service</summary>${parts.join('')}</details>`
+          : '';
+      }
+
+      /* Service cards */
+      const cards = (data.recommendations || []).map(r => {
+        const nodeBadge = r.node_code
+          ? `<span class="badge badge-node">${escHtml(r.node_code)}</span>`
+          : '';
+        // 0 = not ranked by a search this turn (e.g. a service the user focused on): no badge
+        const scoreBadge = r.score > 0
+          ? `<span class="badge badge-score">Score&nbsp;${escHtml(String(r.score))}</span>`
+          : '';
+        const submissionBadge = r.source === 'submission'
+          ? `<span class="badge badge-submission">Community submission</span>`
+          : '';
+        const ownerLine = r.owner
+          ? `<div class="card-owner">${escHtml(r.owner)}</div>`
+          : '';
+        /* Only on answers the agent or LLM wrote: the guest list ignores focus */
+        const focusPick = data.used_llm && r.source === 'service'
+          ? `<label class="focus-pick" title="Ask the next questions about the selected services only">` +
+            `<input type="checkbox" class="focus-box" data-sid="${Number(r.service_id)}" ` +
+            `data-title="${escHtml(r.title)}"${focus.has(r.service_id) ? ' checked' : ''}> Focus</label>`
+          : '';
+
+        return `<div class="card">
+          <div class="card-title">${escHtml(r.title)}</div>
+          ${ownerLine}
+          <div class="card-badges">
+            ${nodeBadge}${scoreBadge}${submissionBadge}${focusPick}
+          </div>
+          ${r.why ? `<div class="card-why">${renderInline(r.why)}</div>` : ''}
+          ${cardEvidence(r)}
+          ${cardLinks(r)}
+          ${cardMore(r)}
+          ${breakdownLine(r)}
+        </div>`;
+      }).join('');
+
+      chat.insertAdjacentHTML('beforeend',
+        `<div class="msg-bot">
+           <div class="summary">${renderMarkdown(data.reply)}</div>
+           <div class="cards">${cards}</div>
+         </div>`);
+    }
+  </script>
+
+</body>
+</html>

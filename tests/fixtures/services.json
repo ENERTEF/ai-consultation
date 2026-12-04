@@ -1,0 +1,110 @@
+[
+  {
+    "id": 9012,
+    "title": "Solar PV Production Forecasting",
+    "owner": "Example Lab",
+    "node_code": "RES",
+    "description": "Forecasts photovoltaic production for the next day from irradiance forecasts and plant data.",
+    "source_url": "https://enertef.eu/service/details/9012",
+    "capability_codes": ["PREDICTIVE_PRESCRIPTIVE"]
+  },
+  {
+    "id": 9011,
+    "title": "District Heating Schedule Optimisation",
+    "owner": "Example Lab",
+    "node_code": "DHN",
+    "description": "Optimises the operating schedule of district heating plants against heat demand and fuel prices.",
+    "source_url": "https://enertef.eu/service/details/9011",
+    "capability_codes": ["OPTIMIZATION_DECISION"]
+  },
+  {
+    "id": 9010,
+    "title": "Industrial Energy Monitoring and Anomaly Alerts",
+    "owner": "Example Lab",
+    "node_code": "IND",
+    "description": "Monitors energy use of production lines and alerts on anomalies that point to faults or waste.",
+    "source_url": "https://enertef.eu/service/details/9010",
+    "capability_codes": ["MONITORING_ANOMALY", "PREDICTIVE_PRESCRIPTIVE"]
+  },
+  {
+    "id": 9009,
+    "title": "EV Charging Demand Forecasting",
+    "owner": "Example Lab",
+    "node_code": "EV",
+    "description": "Forecasts charging demand at public charging points and schedules charging to avoid peaks.",
+    "source_url": "https://enertef.eu/service/details/9009",
+    "capability_codes": ["PREDICTIVE_PRESCRIPTIVE", "OPTIMIZATION_DECISION"]
+  },
+  {
+    "id": 9008,
+    "title": "Building Energy Monitoring Dashboard",
+    "owner": "Example Lab",
+    "node_code": "BUILD",
+    "description": "Shows building energy consumption in a dashboard and flags unusual consumption for facility managers.",
+    "source_url": "https://enertef.eu/service/details/9008",
+    "capability_codes": ["MONITORING_ANOMALY", "UI_VISUALIZATION"]
+  },
+  {
+    "id": 9007,
+    "title": "Short-Term Wind Farm Output Forecasting",
+    "owner": "Example Lab",
+    "node_code": "RES",
+    "description": "Forecasts wind farm output for the next hours from turbine data and numerical weather predictions.",
+    "source_url": "https://enertef.eu/service/details/9007",
+    "capability_codes": ["PREDICTIVE_PRESCRIPTIVE"]
+  },
+  {
+    "id": 9006,
+    "title": "Transmission Grid Fault Classification",
+    "owner": "Example Lab",
+    "node_code": "TSO",
+    "description": "Classifies faults and anomalies on transmission lines from protection relay recordings.",
+    "source_url": "https://enertef.eu/service/details/9006",
+    "capability_codes": ["MONITORING_ANOMALY"]
+  },
+  {
+    "id": 9005,
+    "title": "Low-Voltage Phase Identification",
+    "owner": "Example Lab",
+    "node_code": "DSO",
+    "description": "Identifies the phase each customer is connected to from smart meter voltage profiles.",
+    "source_url": "https://enertef.eu/service/details/9005",
+    "capability_codes": []
+  },
+  {
+    "id": 9004,
+    "title": "Distribution Grid Load Forecasting",
+    "owner": "Example Lab",
+    "node_code": "DSO",
+    "description": "Forecasts load at secondary substations for the next day using smart meter data and weather.",
+    "source_url": "https://enertef.eu/service/details/9004",
+    "capability_codes": ["PREDICTIVE_PRESCRIPTIVE"]
+  },
+  {
+    "id": 9003,
+    "title": "Grid Anomaly Detection for Distribution Networks",
+    "owner": "Example Lab",
+    "node_code": "DSO",
+    "description": "Detects anomalies in distribution grid measurements and predicts which feeders are likely to fail next.",
+    "source_url": "https://enertef.eu/service/details/9003",
+    "capability_codes": ["MONITORING_ANOMALY", "PREDICTIVE_PRESCRIPTIVE"]
+  },
+  {
+    "id": 9002,
+    "title": "Fuel Cell Vehicle Energy Management",
+    "owner": "Example Lab",
+    "node_code": "H2",
+    "description": "Splits power between the fuel cell and the battery of a hybrid vehicle to reduce hydrogen use.",
+    "source_url": "https://enertef.eu/service/details/9002",
+    "capability_codes": ["OPTIMIZATION_DECISION"]
+  },
+  {
+    "id": 9001,
+    "title": "Data-Driven Fuel Cell Performance and Degradation Modelling",
+    "owner": "Example Lab",
+    "node_code": "H2",
+    "description": "Models fuel cell performance and predicts degradation from operating data, so operators can plan maintenance before efficiency drops.",
+    "source_url": "https://enertef.eu/service/details/9001",
+    "capability_codes": ["PREDICTIVE_PRESCRIPTIVE"]
+  }
+]

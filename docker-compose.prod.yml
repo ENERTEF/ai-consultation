@@ -1,0 +1,121 @@
+# PRODUCTION — single VM, one app process behind a TLS-terminating reverse
+# proxy. Guide: docs/deployment.md.
+#
+#   cp .env.production.example .env.production   # fill in, never commit
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# The app keeps no per-user state. Rate-limit counters are per process, so a
+# second app process or worker would double the effective limits.
+
+name: enertef-recommender
+
+x-app-image: &app-image
+  build: .
+  image: enertef-recommender:local
+
+services:
+  db:
+    image: pgvector/pgvector:pg16-trixie  # PostgreSQL 16 with pgvector, on Debian 13 like postgres:16 (same collation library)
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: enertef
+      POSTGRES_USER: enertef
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes:
+      - enertef_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U enertef -d enertef"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  # Embeddings for hybrid search: embeddinggemma-2 on CPU, model cached in llama_models.
+  embed:
+    image: ghcr.io/ggml-org/llama.cpp:server-b12464
+    restart: unless-stopped
+    command: >-
+      -hf ggml-org/embeddinggemma-2-GGUF:Q8_0 --no-mmproj
+      --embeddings --pooling mean --alias embeddinggemma-2
+      --ctx-size 2048 --batch-size 2048 --ubatch-size 2048 --parallel 1
+      --host 0.0.0.0 --port 8080
+    environment:
+      LLAMA_CACHE: /models
+    volumes:
+      - llama_models:/models
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      # First start downloads the model (~310 MB); failed checks don't count while it runs.
+      start_period: 30m
+
+  # One-shot: schema migrations, then catalogue ingest. The app starts only
+  # after this exits successfully, so a failed migration never serves traffic.
+  migrate:
+    <<: *app-image
+    entrypoint: ["sh", "-c", "alembic upgrade head && python -m app.ingest"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://enertef:${POSTGRES_PASSWORD}@db:5432/enertef
+      EMBEDDING_BASE_URL: http://embed:8080/v1
+    depends_on:
+      db:
+        condition: service_healthy
+      embed:
+        condition: service_healthy
+
+  app:
+    <<: *app-image
+    entrypoint: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    restart: unless-stopped
+    # Loopback only: the reverse proxy on this host is the sole client.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      embed:
+        condition: service_healthy
+    environment:
+      ENV: production
+      LOG_FORMAT: json
+      DATABASE_URL: postgresql://enertef:${POSTGRES_PASSWORD}@db:5432/enertef
+      EMBEDDING_BASE_URL: http://embed:8080/v1
+
+      LLM_PROVIDER: ${LLM_PROVIDER:-llamacpp}
+      LLAMACPP_BASE_URL: ${LLAMACPP_BASE_URL:?set LLAMACPP_BASE_URL in .env.production}
+      LLAMACPP_MODEL: ${LLAMACPP_MODEL:-unsloth/Qwen3.6-35B-A3B:Q4_K_XL}
+
+      AUTH_MODE: keycloak
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:?set KEYCLOAK_ISSUER in .env.production}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_AUDIENCE:-enertef-recommender}
+      KEYCLOAK_JWKS_URL: ${KEYCLOAK_JWKS_URL:?set KEYCLOAK_JWKS_URL in .env.production}
+      MODERATOR_ROLE: ${MODERATOR_ROLE:-enertef-moderator}
+      # true (default for this draft, which has no login in the web chat):
+      # anonymous users get LLM answers too; every anonymous chat then costs
+      # LLM calls (two in the pipeline, two to five or more in agent mode),
+      # limited only by the rate limit. false = anonymous users get the list.
+      ANONYMOUS_LLM: ${ANONYMOUS_LLM:-true}
+      # agent = the LLM searches with read-only tools and cites document
+      # passages and figures; pipeline = services only (also the fallback).
+      REASONING_MODE: ${REASONING_MODE:-agent}
+
+      RATE_LIMIT_CHAT_PER_MINUTE: ${RATE_LIMIT_CHAT_PER_MINUTE:-20}
+      RATE_LIMIT_SUBMISSIONS_PER_HOUR: ${RATE_LIMIT_SUBMISSIONS_PER_HOUR:-10}
+      RATE_LIMIT_PROFILE_WRITES_PER_HOUR: ${RATE_LIMIT_PROFILE_WRITES_PER_HOUR:-30}
+
+      # Trust X-Forwarded-For from any peer: safe only because the port above
+      # is bound to loopback, so only processes on this host can connect.
+      FORWARDED_ALLOW_IPS: "*"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  enertef_data:
+  llama_models:

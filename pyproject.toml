@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77+: SPDX license string (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enertef-recommender"
+version = "0.1.0"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi~=0.165",
+    "uvicorn[standard]~=0.55",
+    "sqlalchemy~=2.1",  # 2.1+ maps postgresql:// to psycopg (v3), the only driver installed
+    "alembic~=1.20",
+    "httpx~=0.29",
+    "jinja2~=3.1",
+    "psycopg[binary]~=3.3",
+    "pydantic-settings~=2.16",
+    "python-multipart~=0.0.34",
+    "PyJWT~=2.15",
+    "cryptography~=51.0",  # RS256 for Keycloak tokens; PyJWT 2.15 dropped its [cryptography] extra
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest~=9.2",
+    "pytest-asyncio~=1.5",
+    "ruff~=0.17",
+    "ty~=1.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 119
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "UP",
+    "B", "S", "SIM", "RUF", "PT", "ANN", "C4", "RET", "PL", "TRY", "FAST",
+]
+# TC is not selected: FastAPI/Pydantic resolve annotations at runtime.
+ignore = [
+    "TRY003",  # one-off error messages don't warrant custom exception classes
+]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest's assertion model, literal expected values, imports after env setup
+"tests/**" = ["S101", "PLR2004", "PLC0415"]
+# vendor/implementation modules are imported lazily on purpose
+"app/llm/factory.py" = ["PLC0415"]
+"app/auth/factory.py" = ["PLC0415"]
+# applied migrations are history; values are module constants
+"alembic/versions/**" = ["S608"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
